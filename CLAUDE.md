@@ -14,9 +14,8 @@ Fachliche Details, Datentabelle und Umsetzungsreihenfolge: **`SPEC.md`**. Sprach
 | --- | --- |
 | `index.html` | Markup + CSS + Bootstrap-Skript für das Theme (vor dem ersten Rendern) |
 | `app.js` | App-Logik: Rechner, Brüche, Rezept-Liste, Tabs, Theme, SW-Registrierung |
-| `data.js` | Konstanten: Einheiten (`UNITS`), Cup-Standards (`CUPS`), Zutaten (`INGREDIENTS`) |
+| `data.js` | Konstanten: Einheiten (`UNITS`), Cup-Standards (`CUPS`), Gruppen (`GROUPS`), Zutaten (`INGREDIENTS`, mit `syn`) |
 | `sw.js` | Service Worker (Muster aus ErsteHilfe: Seite network-first, Rest stale-while-revalidate) |
-| `shared/ios-nav.js` | **Kopie** aus `mvs2-bot.github.io/shared/ios-nav.js`, nie hier ändern |
 | `manifest.json` | PWA-Manifest (`lang: de`, `display: standalone`, `start_url`/`scope` `./`) |
 | `icon.svg`, `icons/` | App-Icon: Messbecher mit Henkel und Skalenstrichen, Linien-Symbol, Akzent Orange |
 | `README.md` | Kurzbeschreibung wie bei ErsteHilfe |
@@ -31,7 +30,7 @@ Hell:
 - Akzent Orange: `--accent #ff9500`, `--accent-soft rgba(255,149,0,.14)`, Text auf Akzent `#fff`
 - Status: `--green #34c759`, `--green-soft rgba(52,199,89,.12)`
 - `--glass rgba(255,255,255,.85)`, `--shadow 0 2px 10px rgba(0,0,0,.04)`, `--radius 14px`
-- Aliasse für `ios-nav.js`: `--card: var(--surface)`, `--card-hover: var(--surface-2)`
+- Aliasse: `--card: var(--surface)`, `--card-hover: var(--surface-2)`
 
 Dunkel (`[data-theme="dark"]`):
 - `--bg #000`, `--surface #1c1c1e`, `--surface-2 #2c2c2e`, `--border rgba(255,255,255,.1)`
@@ -54,7 +53,8 @@ Typografie & Maße:
   3 Reiter mit Linien-SVG (24px, stroke 1.8, aktiv 2.2), aktiv: `--accent` + `--accent-soft`-Pille, `aria-current="page"`.
 - Ansichten als `<section class="view">`, nur eine `.active`. Keine Sub-Bar nötig → `body`-Abstand unten 92px + safe-area.
 - iOS-Segmente (Umschalter) im Stil `.seg-btn` mit `--accent-soft`-Pille.
-- `<script src="shared/ios-nav.js" data-bottom="92" defer></script>` am Ende von `<body>`.
+- **Kein `shared/ios-nav.js`:** die schwebende Pille verdeckte auf iOS Inhalte. Stattdessen `#backBtn` (Chevron) links im Header,
+  nur bei `navigator.standalone === true` und `history.length > 1` sichtbar.
 - Offline-Hinweis „✓ Offline bereit“ (grüne Pille) im Info-Tab, sichtbar nach erfolgreicher SW-Registrierung.
 - Mobile first, ab 320px Breite ohne horizontales Scrollen; Touch-Ziele ≥ 44px.
 
@@ -70,6 +70,7 @@ Typografie & Maße:
 
 ## Feste Regeln
 - Alle Zahlen und Zutaten nur aus `data.js`; keine Werte in `app.js` oder im Markup duplizieren.
+- Neue Zutat: Eintrag in `INGREDIENTS` mit `syn` (Synonyme, regionale + englische Namen). Suche siehe `SPEC.md` 3.
 - Deutsche Zahlenformate: Komma als Dezimaltrenner in Ein- und Ausgabe (`1,5` und `1.5` akzeptieren).
 - `inputmode="decimal"` für Zahlenfelder, Ergebnis aktualisiert sich live bei jeder Eingabe (kein „Berechnen“-Knopf).
 - Linien-Symbole (SVG) statt Emojis in Navigation und Knöpfen; Zutatengruppen dürfen ein Emoji haben.
@@ -81,7 +82,6 @@ Typografie & Maße:
 - Kein Supabase, kein Login, keine Analytics, keine Tracker, keine externen Requests.
 - Keine eigenen Zutaten anlegen (bewusst nicht vorgesehen).
 - Keine Frameworks, kein Tailwind, kein Build-Schritt, keine `?v=`-Parameter.
-- `shared/ios-nav.js` nicht verändern (Original im Dashboard-Repo).
 - Keine Secrets oder Schlüssel im Code.
 
 ## Dashboard-Anbindung (Repo `mvs2-bot.github.io`)

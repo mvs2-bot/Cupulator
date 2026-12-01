@@ -51,7 +51,7 @@
       --glass: rgba(255, 255, 255, 0.85);
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       --radius: 14px;
-      /* Namen, die ios-nav.js erwartet */
+      /* Aliasse (Namen wie im Dashboard) */
       --card: var(--surface);
       --card-hover: var(--surface-2);
     }
@@ -108,6 +108,11 @@
       transition: transform 0.15s ease;
     }
     .theme-toggle:active { transform: scale(0.92); }
+    /* Zurück nur in der installierten iOS-Web-App (ersetzt die schwebende ios-nav-Pille, die Inhalte verdeckte) */
+    .back-btn { width: 34px; height: 44px; margin-left: -10px; margin-right: -6px; border: 0; background: none; color: var(--accent-text); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+    .back-btn[hidden] { display: none; }
+    [data-theme="dark"] .back-btn { color: var(--accent); }
+    .back-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .theme-toggle svg { width: 17px; height: 17px; }
 
     /* Inhalt */
@@ -203,6 +208,8 @@
     .sheet-list { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .group-h { font-size: 13px; font-weight: 700; color: var(--text-secondary); padding: 14px 4px 4px; }
     .opt { width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 15px; cursor: pointer; }
+    .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .opt-hint { font-size: 12px; font-weight: 400; color: var(--text-secondary); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .opt:active, .opt:hover { background: var(--surface-2); }
     .opt[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
     [data-theme="dark"] .opt[aria-pressed="true"] { color: var(--accent); }
@@ -254,6 +261,9 @@
     <div class="top-header-inner">
       <div class="top-bar-row">
         <div class="brand">
+          <button type="button" id="backBtn" class="back-btn" aria-label="Zurück" title="Zurück" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
           <img class="brand-logo" src="icon.svg" alt="" />
           <h1>Cupulator</h1>
         </div>
@@ -399,6 +409,5 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
-  <script src="shared/ios-nav.js" data-bottom="92" defer></script>
 </body>
 </html>

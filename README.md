@@ -4,7 +4,7 @@ Rezeptangaben schnell umrechnen: Gramm/Milliliter ↔ Cups (dazu EL, TL, oz, lb,
 
 ## Funktionen
 
-- **Rechner:** g/ml → Cups (Standard) und Cups → g/ml, Bruchdarstellung („1 ½ Cups + 2 EL“), feste Zutatenliste mit Suche
+- **Rechner:** g/ml → Cups (Standard) und Cups → g/ml, Bruchdarstellung („1 ½ Cups + 2 EL“), feste Liste mit rund 170 Zutaten und toleranter Suche (Umlaute, Wortteile, Synonyme, englische Namen)
 - **Rezept-Liste:** Zeilen sammeln und kopieren (nur im Speicher, wird nicht gespeichert)
 - **Spickzettel:** Gramm je Zutat für 1 Cup, ½ Cup, ¼ Cup und 1 EL, dazu Maße
 - **Cup-Standard:** US-Cup (236,6 ml) oder metrisch (250 ml)
@@ -17,7 +17,6 @@ Rezeptangaben schnell umrechnen: Gramm/Milliliter ↔ Cups (dazu EL, TL, oz, lb,
 - `data.js`: Einheiten, Cup-Standards, Zutaten
 - `app.js`: Rechenlogik und Oberfläche
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
-- `shared/ios-nav.js`: Kopie der Navigation aus `mvs2-bot.github.io`
 - `icon.svg`, `icons/`: App-Icon (Akzent Orange)
 
 Teil des Dashboards [mvs2-bot.github.io](https://mvs2-bot.github.io/).
