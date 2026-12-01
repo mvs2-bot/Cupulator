@@ -12,21 +12,16 @@ const CUPS = {                       // Cup-Standard, Auswahl in localStorage 'c
 };
 const MASS   = { g: 1, oz: 28.3495, lb: 453.592, stick: 113.4 };   // stick = 1 Stick Butter (nur bei Butter/Margarine)
 const VOLUME = { ml: 1, floz: 29.5735 };                           // fl oz immer US
-const INGREDIENTS = [ { id, name, group, gPerCup }, … ];           // gPerCup bezogen auf US-Cup
+const INGREDIENTS = [ { id, name, group, gPerCup, syn }, … ];      // gPerCup bezogen auf US-Cup
 ```
 Dichte je Zutat: `density = gPerCup / 236.588` (g/ml). Damit gelten die Werte für beide Cup-Standards.
-Gruppen (Reihenfolge = Anzeige): `mehl`, `zucker`, `fett`, `fluessig`, `milch`, `nuss`, `sonst`.
+Gruppen und Reihenfolge: `GROUPS` in `data.js`.
 
-### Zutatentabelle (g pro US-Cup)
-| Gruppe | Zutat (id: name · g) |
-| --- | --- |
-| 🌾 Mehl & Stärke | weizen: Weizenmehl (405/550) · 125 · dinkel: Dinkelmehl (630) · 120 · vollkorn: Vollkornmehl · 120 · roggen: Roggenmehl · 105 · staerke: Speisestärke · 112 · broesel: Semmelbrösel · 112 |
-| 🍬 Zucker & Süßes | zucker: Zucker · 200 · braun: Brauner Zucker (gedrückt) · 213 · puder: Puderzucker · 115 · honig: Honig · 340 · ahorn: Ahornsirup · 312 · kakao: Kakaopulver · 85 · schoko: Schokotropfen · 170 · nougat: Nuss-Nougat-Creme · 285 |
-| 🧈 Fette | butter: Butter · 227 · margarine: Margarine · 227 · oel: Pflanzenöl · 218 · olivenoel: Olivenöl · 216 · kokosfett: Kokosöl · 218 · erdnuss: Erdnussbutter · 270 |
-| 💧 Flüssigkeiten | wasser: Wasser · 237 · saft: Saft · 245 · bruehe: Brühe · 240 |
-| 🥛 Milchprodukte | milch: Milch · 245 · sahne: Sahne · 240 · buttermilch: Buttermilch · 245 · joghurt: Joghurt · 245 · quark: Quark · 250 · schmand: Schmand/Saure Sahne · 230 · frischkaese: Frischkäse · 232 · kaese: Käse gerieben · 113 · parmesan: Parmesan gerieben · 100 |
-| 🥜 Nüsse & Getreide | hafer: Haferflocken · 90 · reis: Reis (roh) · 195 · mandel_gem: Mandeln gemahlen · 96 · mandel: Mandeln ganz · 142 · hasel_gem: Haselnüsse gemahlen · 96 · walnuss: Walnüsse gehackt · 115 · kokos: Kokosraspeln · 85 · rosinen: Rosinen · 150 · sesam: Sesam · 142 · chia: Chiasamen · 160 |
-| 🧂 Sonstiges | salz: Salz · 288 · backpulver: Backpulver · 192 · natron: Natron · 288 · hefe: Trockenhefe · 142 · gelatine: Gelatinepulver · 150 |
+### Zutaten
+Die Liste (rund 170 Zutaten in 9 Gruppen) steht nur in `data.js`, nicht hier doppelt.
+Eintrag: `{ id, name, group, gPerCup, syn }`. `gPerCup` je US-Cup (Quellen: King-Arthur-Gewichtstabelle, USDA),
+`syn` = kommagetrennte Suchbegriffe (Synonyme, Österreich/Schweiz, Markennamen, englische Namen aus US-Rezepten).
+Gruppen: `mehl` (Mehl, Grieß & Stärke), `zucker`, `fett`, `fluessig`, `milch`, `getreide`, `nuss`, `obst`, `sonst`.
 
 Flüssigkeiten ohne Zutat: Eingabe in ml braucht keine Zutat (Volumen → Volumen). Zutat ist nur Pflicht,
 wenn zwischen Masse (g, oz, lb, stick) und Volumen (Cup, EL, TL, ml, fl oz) gewechselt wird.
@@ -51,6 +46,10 @@ Tabbar mit 3 Reitern (Linien-SVG): **Rechner**, **Spickzettel**, **Infos**.
 - Zahlenfeld groß + Einheiten-Segment: Richtung 1 = `g | ml | oz | lb` (`Stick` nur bei Butter/Margarine),
   Richtung 2 = `Cup | EL | TL`. Bei Richtung 2: Zeile mit Bruchtasten ¼ ⅓ ½ ⅔ ¾.
 - Zutatenwahl: Knopf mit aktueller Zutat → Sheet (Bottom-Sheet) mit Suchfeld und gruppierter Liste.
+- **Suche** (Sheet und Spickzettel, `searchIngredients` in `app.js`): Groß/klein egal, `ä = ae = a`, `ß = ss`, Akzente
+  und Satzzeichen egal; jedes Suchwort muss passen. Rang: ganzes Wort > Wortanfang > Wortteil („grieß“ in
+  „Hartweizengrieß“) > Tippfehler (ab 4 Zeichen 1, ab 7 Zeichen 2). Name zählt mehr als Synonym. Mit Suchtext eine
+  flache Trefferliste nach Rang; über ein Synonym gefundene Zutaten zeigen das Synonym klein rechts.
   Zutat bleibt bei Richtungswechsel erhalten. Bei `ml` ohne Zutat ausblendbar („Flüssigkeit“).
 - Ergebniskarte groß (`aria-live`), darunter genaue Werte.
 - Knopf „Zum Rezept hinzufügen“ → Zeile in Rezept-Liste (Zutat, Eingabe, Ergebnis).
@@ -73,7 +72,7 @@ Tabbar mit 3 Reitern (Linien-SVG): **Rechner**, **Spickzettel**, **Infos**.
 - Theme wie ErsteHilfe (`overall-theme`), Knopf im Header.
 - `manifest.json`: `name "Cupulator – Cups umrechnen"`, `short_name "Cupulator"`, `background_color`/`theme_color #f5f5f7`.
 - `index.html`: Meta wie ErsteHilfe (apple-mobile-web-app, og:* mit URL `https://mvs2-bot.github.io/Cupulator/`).
-- `sw.js`: `CACHE 'cupulator-v1'`, `ASSETS` = `./`, `index.html`, `app.js`, `data.js`, `shared/ios-nav.js`,
+- `sw.js`: `CACHE 'cupulator-vN'`, `ASSETS` = `./`, `index.html`, `app.js`, `data.js`,
   `manifest.json`, `icon.svg`, alle `icons/*.png`.
 
 ## 5. Datenbank / Supabase
@@ -89,7 +88,7 @@ Entfällt bewusst: keine Tabellen, kein RLS, keine RPCs, kein `overall_apps`-Ein
 
 ## 7. Umsetzungsreihenfolge (ein Worker-Thread, je Repo ein PR)
 1. **Grundgerüst & Tokens:** `index.html` (Header, Tabbar, 3 Views, Tokens hell/dunkel, Theme), `manifest.json`,
-   `icon.svg` + `icons/`, `shared/ios-nav.js` (Kopie), `sw.js`, `README.md`.
+   `icon.svg` + `icons/`, `sw.js`, `README.md`.
 2. **Datenlogik:** `data.js` (Tabelle oben), Umrechnung + Bruchlogik in `app.js`; Probe in der Konsole:
    125 g Weizenmehl → „1 Cup“; 100 g Zucker → „½ Cup“; 60 ml → „¼ Cup“; 30 g Butter → „2 EL“ (+ Rest);
    1 ½ Cups Milch → 368 g; metrisch 1 Cup Wasser → 250 ml.

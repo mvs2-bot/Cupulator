@@ -34,6 +34,97 @@
   }
 
   // ===================================================================
+  // Suche (Zutaten-Sheet und Spickzettel)
+  // Groß/klein egal, ä = ae = a, ß = ss, Akzente und Satzzeichen egal.
+  // Findet Wortanfänge, Wortteile (z. B. „grieß“ in „Hartweizengrieß“), Synonyme (syn) und kleine Tippfehler.
+  // ===================================================================
+  function norm(s) {
+    return String(s).toLowerCase().replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  // Levenshtein-Abstand mit Abbruch, sobald er größer als max wird
+  function dist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let rowMin = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Punkte eines Suchworts in einem Text (Wörterliste): 0 = kein Treffer
+  // Wortteil: Wortende immer (Zusammensetzungen wie „Pflanzenöl“), mitten im Wort erst ab 4 Zeichen.
+  // Tippfehler nur, wenn ohne sie gar nichts gefunden wird (fuzzy).
+  function tokenScore(t, words, fuzzy) {
+    let best = 0;
+    const tol = !fuzzy ? 0 : t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
+    for (const w of words) {
+      let sc = 0;
+      if (w === t) sc = 10;
+      else if (w.startsWith(t)) sc = 8;
+      else if (w.endsWith(t) || (t.length >= 4 && w.includes(t))) sc = 6;
+      else if (tol && (dist(t, w.slice(0, t.length), tol) <= tol || dist(t, w, tol) <= tol)) sc = 2;
+      if (sc > best) best = sc;
+    }
+    return best;
+  }
+  function fieldScore(tokens, f, fuzzy) {
+    let sum = 0;
+    for (const t of tokens) {
+      const sc = tokenScore(t, f.words, fuzzy);
+      if (!sc) return 0;
+      sum += sc;
+    }
+    if (f.text === tokens.join(' ')) sum += 20;           // genau dieser Name
+    else if (f.text.startsWith(tokens.join(' '))) sum += 6; // Name beginnt so
+    return sum;
+  }
+  function field(text) { const n = norm(text); return { text: n, words: n.split(' ').filter(Boolean) }; }
+  const SEARCH = INGREDIENTS.map((i) => {
+    const syns = (i.syn || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const all = [i.name].concat(syns).join(' ');
+    return { ing: i, name: field(i.name), syns: syns.map((x) => ({ label: x, f: field(x) })), all: field(all) };
+  });
+  const GROUP_POS = Object.fromEntries(GROUPS.map((g, k) => [g.id, k]));
+
+  // Treffer sortiert: Name vor Synonym, genaue Wörter vor Wortanfang vor Wortteil vor Tippfehler.
+  // hint = Synonym, über das die Zutat gefunden wurde (wenn der Name selbst nicht passt)
+  function searchIngredients(query, fuzzy) {
+    const tokens = norm(query).split(' ').filter(Boolean);
+    if (!tokens.length) return null;
+    const hits = [];
+    for (const e of SEARCH) {
+      let score = fieldScore(tokens, e.name, fuzzy) * 1.2;
+      let hint = '';
+      for (const s of e.syns) {
+        const sc = fieldScore(tokens, s.f, fuzzy);
+        if (sc > score) { score = sc; hint = e.name.text.includes(s.f.text) ? '' : s.label; }
+      }
+      if (!score) score = fieldScore(tokens, e.all, fuzzy) * 0.5; // Wörter über Name und Synonyme verteilt
+      if (score) hits.push({ ing: e.ing, score, hint });
+    }
+    if (!hits.length && !fuzzy) return searchIngredients(query, true);
+    hits.sort((a, b) => b.score - a.score || a.ing.name.length - b.ing.name.length ||
+      GROUP_POS[a.ing.group] - GROUP_POS[b.ing.group] || a.ing.name.localeCompare(b.ing.name, 'de'));
+    return hits;
+  }
+  // Ohne Suche: gruppiert in Datenreihenfolge, mit Suche: eine Trefferliste nach Rang
+  function ingredientSections(query) {
+    const hits = searchIngredients(query);
+    if (!hits) {
+      return GROUPS.map((g) => ({ label: g.label, items: INGREDIENTS.filter((i) => i.group === g.id).map((i) => ({ ing: i, hint: '' })) }))
+        .filter((sec) => sec.items.length);
+    }
+    return hits.length ? [{ label: hits.length === 1 ? '1 Treffer' : hits.length + ' Treffer', items: hits }] : [];
+  }
+
+  // ===================================================================
   // Theme (gemeinsamer Schlüssel overall-theme)
   // ===================================================================
   const root = document.documentElement;
@@ -266,31 +357,35 @@
   const list = $('ingList');
   let lastFocus = null;
 
-  function norm(s) { return s.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss'); }
 
   function renderList() {
-    const q = norm(search.value.trim());
+    const q = search.value.trim();
     list.innerHTML = '';
-    const add = (id, text, selected) => {
+    const add = (id, text, selected, hint) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt';
       b.setAttribute('aria-pressed', String(selected));
       b.textContent = text;
+      if (hint) {
+        const h = document.createElement('span');
+        h.className = 'opt-hint';
+        h.textContent = hint;
+        b.appendChild(h);
+      }
       b.addEventListener('click', () => { pickIngredient(id); closeSheet(); });
       list.appendChild(b);
     };
-    if (!q || norm('ohne zutat flüssigkeit volumen').includes(q)) {
-      add(null, 'Ohne Zutat (nur Volumen)', state.ing === null);
+    const nq = norm(q);
+    if (!nq || norm('ohne zutat flüssigkeit volumen nur').split(' ').some((w) => nq.split(' ').every((t) => w.startsWith(t)))) {
+      add(null, 'Ohne Zutat (nur Volumen)', state.ing === null, '');
     }
-    GROUPS.forEach((g) => {
-      const items = INGREDIENTS.filter((i) => i.group === g.id && (!q || norm(i.name).includes(q)));
-      if (!items.length) return;
+    ingredientSections(q).forEach((sec) => {
       const h = document.createElement('div');
       h.className = 'group-h';
-      h.textContent = g.label;
+      h.textContent = sec.label;
       list.appendChild(h);
-      items.forEach((i) => add(i.id, i.name, state.ing === i.id));
+      sec.items.forEach((it) => add(it.ing.id, it.ing.name, state.ing === it.ing.id, it.hint));
     });
     if (!list.children.length) {
       const p = document.createElement('p');
@@ -419,17 +514,14 @@
 
   function renderTable() {
     const std = CUPS[state.cup];
-    const q = norm(tableSearch.value.trim());
     const box = $('tableList');
     box.innerHTML = '';
-    GROUPS.forEach((g) => {
-      const items = INGREDIENTS.filter((i) => i.group === g.id && (!q || norm(i.name).includes(q)));
-      if (!items.length) return;
+    ingredientSections(tableSearch.value.trim()).forEach((sec) => {
       const h = document.createElement('div');
       h.className = 'group-h';
-      h.textContent = g.label;
+      h.textContent = sec.label;
       box.appendChild(h);
-      items.forEach((i) => {
+      sec.items.map((it) => it.ing).forEach((i) => {
         const d = density(i);
         const b = document.createElement('button');
         b.type = 'button';
@@ -507,6 +599,14 @@
     window.scrollTo(0, 0);
   }
   tabs.forEach((t) => t.addEventListener('click', () => setTab(t.dataset.target)));
+
+  // Zurück-Knopf im Kopf: nur als installierte iOS-Web-App (dort fehlt die Zurück-Geste),
+  // und nur, wenn es eine vorherige Seite gibt (z. B. aus dem Dashboard geöffnet)
+  const backBtn = $('backBtn');
+  if (backBtn && window.navigator.standalone === true && history.length > 1) {
+    backBtn.hidden = false;
+    backBtn.addEventListener('click', () => history.back());
+  }
   $('cupLink').addEventListener('click', () => { setTab('view-info'); });
 
   // ===================================================================
