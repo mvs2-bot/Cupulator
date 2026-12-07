@@ -89,6 +89,7 @@ Typografie & Maße:
   `CACHE` in dessen `sw.js` hochzählen. Details in `SPEC.md` Abschnitt 6.
 
 ## Arbeitsweise
-- Vor dem PR selbst prüfen: Syntax (`node --check app.js data.js sw.js`), keine Konsolenfehler,
+- **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
+- Vor dem Push selbst prüfen: Syntax (`node --check app.js data.js sw.js`), keine Konsolenfehler,
   IDs/Referenzen konsistent, hell + dunkel, 320px / 390px / Desktop, offline nach erstem Laden.
-- Bei Änderungen an Dateistruktur oder Regeln diese Datei im selben PR anpassen (max. 120 Zeilen).
+- Bei Änderungen an Dateistruktur oder Regeln diese Datei im selben Commit anpassen (max. 120 Zeilen).
