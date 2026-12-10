@@ -57,6 +57,7 @@ Typografie & Maße:
   nur bei `navigator.standalone === true` und `history.length > 1` sichtbar.
 - Offline-Hinweis „✓ Offline bereit“ (grüne Pille) im Info-Tab, sichtbar nach erfolgreicher SW-Registrierung.
 - Mobile first, ab 320px Breite ohne horizontales Scrollen; Touch-Ziele ≥ 44px.
+- Bewusst eine Spalte auf allen Geräten (720px, ab 1600px 800px und Schrift größer); Hover nur `(hover: hover) and (pointer: fine)`, Touch-Block `(pointer: coarse)` am Ende des `<style>`.
 
 ## Theme
 - Gemeinsamer Schlüssel `localStorage['overall-theme']` (`'light'|'dark'`), Fallback `prefers-color-scheme`.

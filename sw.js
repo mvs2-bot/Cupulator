@@ -1,7 +1,7 @@
 // Cupulator – Service Worker (offline-fähig)
 // Die Seite selbst kommt immer zuerst aus dem Netz, eine Versionsnummer muss dafür nicht erhöht werden.
 // Nur bei Änderungen an ASSETS (neue oder umbenannte Dateien) die Cache-Version erhöhen.
-const CACHE = 'cupulator-v2';
+const CACHE = 'cupulator-v3';
 const ASSETS = ['./', './index.html', './app.js', './data.js', './manifest.json', './icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const NET_TIMEOUT = 3000; // so lange auf das Netz warten, danach die gespeicherte Seite zeigen

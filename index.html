@@ -210,7 +210,7 @@
     .opt { width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 15px; cursor: pointer; }
     .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .opt-hint { font-size: 12px; font-weight: 400; color: var(--text-secondary); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .opt:active, .opt:hover { background: var(--surface-2); }
+    .opt:active { background: var(--surface-2); }
     .opt[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
     [data-theme="dark"] .opt[aria-pressed="true"] { color: var(--accent); }
     .empty { padding: 16px 4px; color: var(--text-secondary); }
@@ -254,6 +254,16 @@
     .tabbar button[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
     [data-theme="dark"] .tabbar button[aria-current="page"] { color: var(--accent); }
     .tabbar button[aria-current="page"] .ic { stroke-width: 2.2; }
+    /* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md): bewusst eine schmale Spalte; Hover nur mit Maus, Touch ≥ 44 px */
+    @media (hover: hover) and (pointer: fine) { .opt:hover { background: var(--surface-2); } }
+    @media (pointer: coarse) {
+      .theme-toggle { width: 44px; height: 44px; }
+      .seg-btn, .seg-sm .seg-btn { min-height: 44px; }
+    }
+    @media (min-width: 1600px) {
+      html { font-size: 17.5px; }
+      .container, .top-header-inner { max-width: 800px; }
+    }
   </style>
 </head>
 <body>
