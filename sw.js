@@ -1,7 +1,8 @@
 // Cupulator – Service Worker (offline-fähig)
-// Die Seite selbst kommt immer zuerst aus dem Netz, eine Versionsnummer muss dafür nicht erhöht werden.
-// Nur bei Änderungen an ASSETS (neue oder umbenannte Dateien) die Cache-Version erhöhen.
-const CACHE = 'cupulator-v3';
+// Bei jeder Änderung an gecachten Dateien die Cache-Version erhöhen, neue Dateien in ASSETS aufnehmen.
+// Alle mvs2-Apps teilen sich den Cache-Speicher dieser Adresse: nur eigene alte Versionen (PREFIX) löschen.
+const PREFIX = 'cupulator-';
+const CACHE = 'cupulator-v4';
 const ASSETS = ['./', './index.html', './app.js', './data.js', './manifest.json', './icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const NET_TIMEOUT = 3000; // so lange auf das Netz warten, danach die gespeicherte Seite zeigen
@@ -13,7 +14,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

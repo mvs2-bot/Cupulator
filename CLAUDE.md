@@ -72,7 +72,7 @@ Typografie & Maße:
 ## Feste Regeln
 - Alle Zahlen und Zutaten nur aus `data.js`; keine Werte in `app.js` oder im Markup duplizieren.
 - Neue Zutat: Eintrag in `INGREDIENTS` mit `syn` (Synonyme, regionale + englische Namen). Suche siehe `SPEC.md` 3.
-- Deutsche Zahlenformate: Komma als Dezimaltrenner in Ein- und Ausgabe (`1,5` und `1.5` akzeptieren).
+- Deutsche Zahlenformate: Komma als Dezimaltrenner in Ein- und Ausgabe (`1,5` und `1.5` akzeptieren; `1.000` = tausend).
 - `inputmode="decimal"` für Zahlenfelder, Ergebnis aktualisiert sich live bei jeder Eingabe (kein „Berechnen“-Knopf).
 - Linien-Symbole (SVG) statt Emojis in Navigation und Knöpfen; Zutatengruppen dürfen ein Emoji haben.
 - Barrierefreiheit: `<label>` für jedes Feld, `aria-live="polite"` am Ergebnis, Fokus sichtbar.

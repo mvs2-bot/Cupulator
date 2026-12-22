@@ -23,9 +23,11 @@
   }
   function density(ing) { return ing.gPerCup / CUPS.us.cup; } // g pro ml
 
-  // Eingabe lesen: Komma und Punkt erlaubt; null = ungültig, 0 = leer
+  // Eingabe lesen: Komma und Punkt als Dezimalzeichen, „1.000“ und „1.000,5“ als Tausenderpunkt; null = ungültig, 0 = leer
   function parseNum(text, allowNeg) {
-    const t = String(text).trim().replace(',', '.');
+    let t = String(text).trim();
+    if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(t)) t = t.replace(/\./g, '');
+    t = t.replace(',', '.');
     if (t === '') return 0;
     const re = allowNeg ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
     if (!re.test(t) || t === '.' || t === '-' || t === '-.') return null;
