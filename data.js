@@ -1,6 +1,6 @@
 /* Cupulator – Konstanten (alle Zahlen und Zutaten leben nur hier). Globale Werte, keine Module. */
 
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 
 // Cup-Standard (Auswahl in localStorage 'cupulator-cup', Standard 'us')
 const CUPS = {
@@ -22,6 +22,16 @@ const UNITS = {
   cup:   { label: 'Cup',   kind: 'cup',  mult: 'cup' },
   tbsp:  { label: 'EL',    kind: 'cup',  mult: 'tbsp' },
   tsp:   { label: 'TL',    kind: 'cup',  mult: 'tsp' }
+};
+// Einheiten in eingefügten Rezepten (kleingeschrieben): unit = Schlüssel aus UNITS, f = Faktor dorthin
+const RECIPE_UNITS = {
+  g: { unit: 'g' }, gr: { unit: 'g' }, gramm: { unit: 'g' }, gram: { unit: 'g' }, grams: { unit: 'g' }, kg: { unit: 'g', f: 1000 }, dag: { unit: 'g', f: 10 }, dkg: { unit: 'g', f: 10 },
+  ml: { unit: 'ml' }, cl: { unit: 'ml', f: 10 }, dl: { unit: 'ml', f: 100 }, l: { unit: 'ml', f: 1000 }, liter: { unit: 'ml', f: 1000 },
+  oz: { unit: 'oz' }, ounce: { unit: 'oz' }, ounces: { unit: 'oz' }, lb: { unit: 'lb' }, lbs: { unit: 'lb' }, pound: { unit: 'lb' }, pounds: { unit: 'lb' },
+  stick: { unit: 'stick' }, sticks: { unit: 'stick' },
+  cup: { unit: 'cup' }, cups: { unit: 'cup' }, c: { unit: 'cup' },
+  el: { unit: 'tbsp' }, essl: { unit: 'tbsp' }, esslöffel: { unit: 'tbsp' }, tbsp: { unit: 'tbsp' }, tbs: { unit: 'tbsp' }, tablespoon: { unit: 'tbsp' }, tablespoons: { unit: 'tbsp' },
+  tl: { unit: 'tsp' }, teel: { unit: 'tsp' }, teelöffel: { unit: 'tsp' }, tsp: { unit: 'tsp' }, teaspoon: { unit: 'tsp' }, teaspoons: { unit: 'tsp' }
 };
 const DIRS = {
   toCups:   { label: 'g/ml → Cups', units: ['g', 'ml', 'oz', 'lb', 'stick'], start: 'g' },

@@ -177,6 +177,10 @@
     .btn-ghost.danger { color: var(--danger); }
 
     /* Rezept-Liste */
+    .paste-btn { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+    .paste-btn svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--accent-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .paste-btn span { margin: 0; } .paste-btn b { display: block; font-weight: 600; } .paste-btn small { color: var(--text-secondary); font-size: 13px; }
+    .paste-text { height: auto; padding-block: 12px; line-height: 1.5; resize: vertical; font-family: inherit; }
     .r-list { list-style: none; }
     .r-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
     .r-row:first-child { border-top: 0; }
@@ -326,8 +330,20 @@
         <button type="button" class="btn-primary" id="addBtn" disabled>Zum Rezept hinzufügen</button>
       </div>
 
+      <button type="button" class="card paste-btn" id="pasteBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.500h6v1M8.500 10h7M8.500 13.500h7M8.500 17h4"/></svg>
+        <span><b>Ganzes Rezept umrechnen</b><small>Zutatenliste einfügen, deutsch oder englisch</small></span>
+      </button>
+
       <div class="card" id="recipeCard" hidden>
         <h2>Rezept-Liste</h2>
+        <div class="seg seg-sm" id="factorSeg" role="group" aria-label="Rezeptmenge">
+          <button type="button" class="seg-btn" data-f="0.5" aria-pressed="false">½×</button>
+          <button type="button" class="seg-btn" data-f="1" aria-pressed="true">1×</button>
+          <button type="button" class="seg-btn" data-f="1.5" aria-pressed="false">1,5×</button>
+          <button type="button" class="seg-btn" data-f="2" aria-pressed="false">2×</button>
+          <button type="button" class="seg-btn" data-f="3" aria-pressed="false">3×</button>
+        </div>
         <ul class="r-list" id="recipeList"></ul>
         <div class="r-actions">
           <button type="button" class="btn-ghost" id="copyBtn">Kopieren</button>
@@ -399,6 +415,21 @@
       <label class="sr" for="ingSearch">Zutat suchen</label>
       <input id="ingSearch" class="search" type="search" placeholder="Suchen …" autocomplete="off" />
       <div class="sheet-list" id="ingList"></div>
+    </div>
+  </div>
+
+  <!-- Rezept einfügen -->
+  <div class="sheet-wrap" id="paste" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+      <div class="sheet-head">
+        <h2 id="pasteTitle">Rezept einfügen</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <label class="sr" for="pasteText">Zutatenliste</label>
+      <textarea id="pasteText" class="search paste-text" rows="9" maxlength="20000" placeholder="Eine Zutat pro Zeile, z. B.&#10;250 g Mehl&#10;1 1/2 cups sugar&#10;2 EL Butter&#10;3 Eier"></textarea>
+      <p class="muted">Gramm und Milliliter werden zu Cups, Cups und Löffel zu Gramm. Prüfe kurz die erkannten Zutaten.</p>
+      <button type="button" class="btn-primary" id="pasteGo">Umrechnen</button>
     </div>
   </div>
 

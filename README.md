@@ -5,7 +5,8 @@ Rezeptangaben schnell umrechnen: Gramm/Milliliter ↔ Cups (dazu EL, TL, oz, lb,
 ## Funktionen
 
 - **Rechner:** g/ml → Cups (Standard) und Cups → g/ml, Bruchdarstellung („1 ½ Cups + 2 EL“), feste Liste mit rund 170 Zutaten und toleranter Suche (Umlaute, Wortteile, Synonyme, englische Namen)
-- **Rezept-Liste:** Zeilen sammeln und kopieren (nur im Speicher, wird nicht gespeichert)
+- **Ganzes Rezept:** Zutatenliste einfügen (deutsch oder englisch), jede Zeile wird erkannt und umgerechnet; Unbekanntes wie „3 Eier“ bleibt stehen
+- **Rezept-Liste:** Zeilen sammeln, Menge auf ½×, 1,5×, 2× oder 3× umrechnen und kopieren (nur im Speicher, wird nicht gespeichert)
 - **Spickzettel:** Gramm je Zutat für 1 Cup, ½ Cup, ¼ Cup und 1 EL, dazu Maße
 - **Cup-Standard:** US-Cup (236,6 ml) oder metrisch (250 ml)
 - **Hell/Dunkel:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`)

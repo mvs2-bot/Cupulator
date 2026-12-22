@@ -103,15 +103,15 @@
     const hits = [];
     for (const e of SEARCH) {
       let score = fieldScore(tokens, e.name, fuzzy) * 1.2;
-      let hint = '';
+      let hint = '', sure = score > 0;
       for (const s of e.syns) {
         const sc = fieldScore(tokens, s.f, fuzzy);
-        if (sc > score) { score = sc; hint = e.name.text.includes(s.f.text) ? '' : s.label; }
+        if (sc > score) { score = sc; sure = true; hint = e.name.text.includes(s.f.text) ? '' : s.label; }
       }
       if (!score) score = fieldScore(tokens, e.all, fuzzy) * 0.5; // Wörter über Name und Synonyme verteilt
-      if (score) hits.push({ ing: e.ing, score, hint });
+      if (score) hits.push({ ing: e.ing, score, hint, sure }); // sure = alle Wörter in Name oder einem Synonym
     }
-    if (!hits.length && !fuzzy) return searchIngredients(query, true);
+    if (!hits.length && fuzzy === undefined) return searchIngredients(query, true);
     hits.sort((a, b) => b.score - a.score || a.ing.name.length - b.ing.name.length ||
       GROUP_POS[a.ing.group] - GROUP_POS[b.ing.group] || a.ing.name.localeCompare(b.ing.name, 'de'));
     return hits;
@@ -160,7 +160,8 @@
     frac: 0,                                            // gewählter Bruch (Wert), nur Richtung Cups → g/ml
     ing: DEFAULT_ING,                                   // id oder null (nur Volumen)
     cup: CUPS[saved] ? saved : DEFAULT_CUP,
-    recipe: []                                          // nur im Speicher der Seite
+    recipe: [],                                         // nur im Speicher der Seite
+    factor: 1                                           // Rezept-Liste: ½×, 1×, 2× …
   };
 
   // ===================================================================
@@ -325,19 +326,10 @@
         res = state.dir === 'toCups'
           ? calcTo(qty, unitId, state.ing ? ING[state.ing] : null, std)
           : calcFrom(qty, unitId, state.ing ? ING[state.ing] : null, std);
-        if (!res.hint) {
-          let input;
-          if (state.dir === 'toCups') input = fmt(qty, 2) + ' ' + UNITS[unitId].label;
-          else {
-            const f = FRACS.find((x) => x.v === state.frac);
-            input = [num > 0 ? fmt(num, 2) : '', f ? f.label : ''].filter(Boolean).join(' ') + ' ' +
-              (unitId === 'cup' ? cupWord(qty) : UNITS[unitId].label);
-          }
-          current = { name: ingName(), input, result: res.result };
-        }
+        if (!res.hint) current = { dir: state.dir, qty, unitId, ing: state.ing, name: ingName() };
       }
     }
-    if (!res) { main.textContent = '–'; sub.textContent = num === null ? 'Bitte eine Zahl eingeben' : ''; }
+    if (!res) { main.textContent = '–'; sub.textContent = num === null ? 'Bitte eine Zahl eingeben' : 'Menge eingeben, das Ergebnis erscheint sofort.'; }
     else if (res.hint) { main.textContent = '–'; sub.textContent = res.hint; }
     else { main.textContent = res.main; sub.textContent = res.sub; }
     $('addBtn').disabled = !current;
@@ -424,9 +416,25 @@
   // ===================================================================
   // Rezept-Liste (nur im Speicher)
   // ===================================================================
+  // Eintrag: { dir, qty, unitId, ing, name } (umgerechnet) oder { text, qty? } (nur mitgeführt, z. B. „3 Eier“)
+  function qtyText(q) {
+    const whole = Math.floor(q + 1e-9), f = FRACS.find((x) => Math.abs(q - whole - x.v) < 0.005);
+    return f ? [whole || '', f.label].filter(Boolean).join(' ') : fmt(q, 2);
+  }
+  function rowText(r) {
+    const q = r.qty ? r.qty * state.factor : 0;
+    if (r.text !== undefined) return { name: (q ? qtyText(q) + ' ' : '') + r.text, val: '' };
+    const ing = r.ing ? ING[r.ing] : null, std = CUPS[state.cup];
+    const res = r.dir === 'toCups' ? calcTo(q, r.unitId, ing, std) : calcFrom(q, r.unitId, ing, std);
+    const unit = r.unitId === 'cup' ? cupWord(q) : UNITS[r.unitId].label;
+    return { name: r.name, val: (r.dir === 'toCups' ? fmt(q, 2) : qtyText(q)) + ' ' + unit + (res.result[0] === '≈' ? ' ' : ' = ') + res.result };
+  }
+
   function renderRecipe() {
     const card = $('recipeCard');
     card.hidden = state.recipe.length === 0;
+    if (card.hidden) state.factor = 1;
+    document.querySelectorAll('#factorSeg .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.f === state.factor)));
     const ul = $('recipeList');
     ul.innerHTML = '';
     state.recipe.forEach((r, idx) => {
@@ -436,15 +444,17 @@
       txt.className = 'r-txt';
       const n = document.createElement('div');
       n.className = 'r-name';
-      n.textContent = r.name;
+      const t = rowText(r);
+      n.textContent = t.name;
       const v = document.createElement('div');
       v.className = 'r-val';
-      v.textContent = r.input + ' = ' + r.result;
-      txt.append(n, v);
+      v.textContent = t.val;
+      txt.append(n);
+      if (t.val) txt.append(v);
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'icon-btn';
-      del.setAttribute('aria-label', r.name + ' entfernen');
+      del.setAttribute('aria-label', t.name + ' entfernen');
       del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
       del.addEventListener('click', () => { state.recipe.splice(idx, 1); renderRecipe(); });
       li.append(txt, del);
@@ -457,9 +467,10 @@
     state.recipe.push(current);
     renderRecipe();
   });
+  document.querySelectorAll('#factorSeg .seg-btn').forEach((b) => b.addEventListener('click', () => { state.factor = +b.dataset.f; renderRecipe(); }));
   $('clearBtn').addEventListener('click', () => { state.recipe = []; renderRecipe(); });
   $('copyBtn').addEventListener('click', () => {
-    const text = state.recipe.map((r) => r.name + ': ' + r.input + ' = ' + r.result).join('\n');
+    const text = state.recipe.map((r) => { const t = rowText(r); return t.val ? t.name + ': ' + t.val : t.name; }).join('\n');
     const done = () => {
       const b = $('copyBtn');
       b.textContent = 'Kopiert ✓';
@@ -477,6 +488,56 @@
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
+  });
+
+  // ===================================================================
+  // Ganzes Rezept einfügen: je Zeile Menge, Einheit und Zutat erkennen (Wörter: RECIPE_UNITS in data.js)
+  // ===================================================================
+  const FRAC_CHARS = { '¼': 1 / 4, '⅓': 1 / 3, '½': 1 / 2, '⅔': 2 / 3, '¾': 3 / 4, '⅛': 1 / 8, '⅜': 3 / 8, '⅝': 5 / 8, '⅞': 7 / 8 };
+  // Zutat aus freiem Text: längste zusammenhängende Wortfolge, die sicher passt (ganze Wörter oder Wortanfang)
+  function findIngredient(text) {
+    const w = norm(text.replace(/\(.*?\)/g, ' ')).split(' ').filter((x) => x && !/^\d+$/.test(x));
+    for (let len = Math.min(w.length, 5); len > 0; len--) {
+      for (let a = 0; a + len <= w.length; a++) {
+        const part = w.slice(a, a + len);
+        if (len === 1 && part[0].length < 3 && part[0] !== 'ol') continue;
+        const hit = (searchIngredients(part.join(' '), false) || [])[0];
+        if (hit && hit.sure && hit.score / len >= (len === 1 && part[0].length < 5 ? 10 : 8)) return hit.ing.id;
+      }
+    }
+    return null;
+  }
+  function parseLine(line) {
+    const t = line.replace(/^[\s•·*\-–—▢☐□]+/, '').replace(/⁄/g, '/').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    const m = t.match(/^(?:ca\.?\s*|etwa\s+)?(\d+)\s+(\d+)\/(\d+)|^(?:ca\.?\s*|etwa\s+)?(\d+)\/(\d+)|^(?:ca\.?\s*|etwa\s+)?(\d+(?:[.,]\d+)*)?\s*([¼⅓½⅔¾⅛⅜⅝⅞])?/);
+    let qty = 0;
+    if (m[1]) qty = +m[1] + m[2] / m[3];
+    else if (m[4]) qty = m[4] / m[5];
+    else if (m[6] || m[7]) qty = (m[6] ? parseNum(m[6], false) || 0 : 0) + (m[7] ? FRAC_CHARS[m[7]] : 0);
+    if (!(qty > 0) || !isFinite(qty) || qty > MAX_VALUE) return { text: t };
+    const rest = t.slice(m[0].length).trim();
+    if (/^[-–]\s*[\d¼⅓½⅔¾]|^(bis|to)\s/.test(rest)) return { text: t }; // Spanne „2–3“: unverändert lassen
+    const um = rest.match(/^([a-zäöüß]+)\b\.?\s*(.*)$/i), u = um && RECIPE_UNITS[um[1].toLowerCase()];
+    if (!u) return { text: rest, qty };
+    const name = um[2].replace(/^of\s+/i, '').trim(), ing = findIngredient(name), kind = UNITS[u.unit].kind;
+    if (!name || (!ing && kind === 'mass')) return { text: (um[1] + ' ' + um[2]).trim(), qty };
+    return { dir: kind === 'cup' ? 'fromCups' : 'toCups', qty: qty * (u.f || 1), unitId: u.unit, ing, name: ing ? ING[ing].name : name };
+  }
+  const paste = $('paste');
+  function openPaste() { lastFocus = document.activeElement; paste.hidden = false; document.body.classList.add('sheet-open'); setTimeout(() => $('pasteText').focus(), 30); }
+  function closePaste() { paste.hidden = true; document.body.classList.remove('sheet-open'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  $('pasteBtn').addEventListener('click', openPaste);
+  paste.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closePaste));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !paste.hidden) closePaste(); });
+  $('pasteGo').addEventListener('click', () => {
+    const rows = $('pasteText').value.split('\n').slice(0, 200).map((l) => parseLine(l.slice(0, 200))).filter(Boolean);
+    if (!rows.length) { $('pasteText').focus(); return; }
+    state.recipe = state.recipe.concat(rows);
+    $('pasteText').value = '';
+    closePaste();
+    renderRecipe();
+    $('recipeCard').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 
   // ===================================================================
@@ -581,6 +642,7 @@
         state.cup = id;
         lsSet('cupulator-cup', id);
         renderCupSeg();
+        renderRecipe();
         update();
         renderTable();
       });

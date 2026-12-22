@@ -55,6 +55,9 @@ Tabbar mit 3 Reitern (Linien-SVG): **Rechner**, **Spickzettel**, **Infos**.
 - Knopf „Zum Rezept hinzufügen“ → Zeile in Rezept-Liste (Zutat, Eingabe, Ergebnis).
 - Rezept-Liste als Karte darunter (nur sichtbar, wenn nicht leer): Zeilen löschen, „Alle löschen“,
   „Kopieren“ (Text in Zwischenablage, eine Zeile je Zutat). Nur im Speicher, Hinweis „wird nicht gespeichert“.
+- **Ganzes Rezept umrechnen** (Sheet `#paste`): je Zeile Menge (auch `1 1/2`, `½`), Einheit (`RECIPE_UNITS` in `data.js`) und Zutat
+  (`findIngredient`, nur sichere Treffer, keine Tippfehler). g/ml/oz/lb → Cups, Cup/EL/TL → g. Nicht Erkanntes bleibt als Text, Mengen davor skalieren mit.
+- Rezeptmenge `#factorSeg` (½× bis 3×) rechnet alle Zeilen der Liste neu.
 - Cup-Standard als kleine Zeile unter dem Ergebnis („US-Cup · ändern“) → springt in Infos.
 - Unauffällig ganz unten: aufklappbare Karte „Backofen °F ↔ °C“ (`<details>`, standardmäßig zu).
 
