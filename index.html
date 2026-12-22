@@ -196,6 +196,10 @@
     details.card > summary::-webkit-details-marker { display: none; }
     details.card > summary::after { content: "›"; margin-left: auto; font-size: 22px; color: var(--text-secondary); transition: transform .15s; }
     details.card[open] > summary::after { transform: rotate(90deg); }
+    .pan-own { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .pan-own[hidden] { display: none; }
+    .pan-own .search { flex: 1; min-width: 0; text-align: center; }
+    select.search { font-family: inherit; font-size: 16px; color: var(--text); appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%), linear-gradient(-45deg, transparent 50%, var(--text-secondary) 50%); background-size: 6px 6px; background-position: right 20px center, right 14px center; background-repeat: no-repeat; }
     .temp-in { font-size: 24px; min-height: 52px; }
 
     /* Sheet */
@@ -343,6 +347,7 @@
           <button type="button" class="seg-btn" data-f="1.5" aria-pressed="false">1,5×</button>
           <button type="button" class="seg-btn" data-f="2" aria-pressed="false">2×</button>
           <button type="button" class="seg-btn" data-f="3" aria-pressed="false">3×</button>
+          <button type="button" class="seg-btn" id="factorPan" data-f="" aria-pressed="false" hidden></button>
         </div>
         <ul class="r-list" id="recipeList"></ul>
         <div class="r-actions">
@@ -351,6 +356,26 @@
         </div>
         <p class="muted">Die Liste wird nicht gespeichert und ist nach dem Neuladen weg.</p>
       </div>
+
+      <details class="card" id="panCard">
+        <summary>Backform umrechnen</summary>
+        <div>
+          <label class="lbl" for="panFrom">Form im Rezept</label>
+          <select id="panFrom" class="search"></select>
+          <div class="pan-own" data-own="panFrom" hidden></div>
+        </div>
+        <div>
+          <label class="lbl" for="panTo">Deine Form</label>
+          <select id="panTo" class="search"></select>
+          <div class="pan-own" data-own="panTo" hidden></div>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="res-main" id="panMain">–</div>
+          <div class="res-sub" id="panSub"></div>
+        </div>
+        <button type="button" class="btn-primary" id="panApply" hidden>Auf die Rezept-Liste anwenden</button>
+        <p class="muted">Gerechnet über die Fläche, der Teig wird also gleich hoch. Bei ähnlicher Höhe bleibt die Backzeit ungefähr gleich, mach trotzdem die Stäbchenprobe.</p>
+      </details>
 
       <details class="card">
         <summary>Backofen °F ↔ °C</summary>
@@ -382,6 +407,10 @@
       <div class="card">
         <h2>Maße</h2>
         <ul class="facts" id="facts"></ul>
+      </div>
+      <div class="card">
+        <h2>Backhelfer</h2>
+        <ul class="facts" id="baking"></ul>
       </div>
     </section>
 

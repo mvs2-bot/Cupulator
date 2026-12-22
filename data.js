@@ -1,6 +1,6 @@
 /* Cupulator – Konstanten (alle Zahlen und Zutaten leben nur hier). Globale Werte, keine Module. */
 
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 
 // Cup-Standard (Auswahl in localStorage 'cupulator-cup', Standard 'us')
 const CUPS = {
@@ -53,6 +53,30 @@ const TIE_ML = 0.01;         // Fehler-Gleichstand (ml)
 
 // Backofen °F ↔ °C
 const TEMP = { round: 5, fan: 20 };
+// Gasherd in britischen Rezepten (Gas Mark): Stufe → °C
+const GAS = [[1, 140], [2, 150], [3, 170], [4, 180], [5, 190], [6, 200], [7, 220], [8, 230], [9, 240]];
+
+// Backformen: rund = Durchmesser, eckig = Länge × Breite, in cm (1 Zoll = 2,54 cm)
+const INCH = 2.54;
+const PANS = [
+  { id: 'r18', label: 'Rund 18 cm', d: 18 }, { id: 'r20', label: 'Rund 20 cm', d: 20 }, { id: 'r24', label: 'Rund 24 cm', d: 24 },
+  { id: 'r26', label: 'Rund 26 cm', d: 26 }, { id: 'r28', label: 'Rund 28 cm', d: 28 }, { id: 'r30', label: 'Rund 30 cm', d: 30 },
+  { id: 'k25', label: 'Kastenform 25 × 11 cm', a: 25, b: 11 }, { id: 'k30', label: 'Kastenform 30 × 11 cm', a: 30, b: 11 },
+  { id: 'q20', label: 'Eckig 20 × 20 cm', a: 20, b: 20 }, { id: 'q35', label: 'Eckig 35 × 24 cm', a: 35, b: 24 }, { id: 'blech', label: 'Backblech 40 × 30 cm', a: 40, b: 30 },
+  { id: 'u8', label: 'US rund 8 Zoll', d: 8 * INCH }, { id: 'u9', label: 'US rund 9 Zoll', d: 9 * INCH },
+  { id: 'u88', label: 'US eckig 8 × 8 Zoll', a: 8 * INCH, b: 8 * INCH }, { id: 'u913', label: 'US eckig 9 × 13 Zoll', a: 13 * INCH, b: 9 * INCH }, { id: 'u95', label: 'US Kasten 9 × 5 Zoll', a: 9 * INCH, b: 5 * INCH },
+  { id: 'own', label: 'Eigene Maße' }
+];
+const PAN_START = { from: 'r26', to: 'r20' };
+
+// Backhelfer für den Spickzettel (übliche Packungsgrößen in Deutschland)
+const BAKING = [
+  '1 Würfel frische Hefe = 42 g = 2 Päckchen Trockenhefe (je 7 g)',
+  '1 TL Trockenhefe ≈ 3 g ≈ 9 g frische Hefe',
+  '1 Päckchen Backpulver = 15 g bis 16 g ≈ 4 TL',
+  '1 Päckchen Vanillezucker = 8 g ≈ 2 TL',
+  '1 Ei (Größe M) ≈ 50 g ohne Schale: 30 g Eiweiß, 20 g Eigelb'
+];
 
 // Gruppen (Reihenfolge = Anzeige)
 const GROUPS = [

@@ -61,6 +61,9 @@ Tabbar mit 3 Reitern (Linien-SVG): **Rechner**, **Spickzettel**, **Infos**.
 - Cup-Standard als kleine Zeile unter dem Ergebnis („US-Cup · ändern“) → springt in Infos.
 - Unauffällig ganz unten: aufklappbare Karte „Backofen °F ↔ °C“ (`<details>`, standardmäßig zu).
 
+- Darüber „Backform umrechnen“: Faktor = Fläche deiner Form ÷ Fläche der Form im Rezept (`PANS` in `data.js`), „anwenden“ setzt ihn als Faktor der Rezept-Liste.
+- Backofen zeigt zusätzlich die britische Gas-Stufe (`GAS`), der Spickzettel Backhelfer (`BAKING`: Hefe, Backpulver, Ei).
+
 ### Spickzettel (`#view-table`)
 - Suchfeld + Liste je Gruppe: Zutat | 1 Cup | ½ Cup | ¼ Cup | 1 EL in g, für den gewählten Cup-Standard.
 - Darunter feste Tabelle Volumen: 1 Cup = 16 EL = 48 TL = x ml, 1 EL = 3 TL, 1 fl oz, 1 Stick Butter = ½ Cup = 113 g.

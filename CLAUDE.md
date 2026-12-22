@@ -14,7 +14,7 @@ Fachliche Details, Datentabelle und Umsetzungsreihenfolge: **`SPEC.md`**. Sprach
 | --- | --- |
 | `index.html` | Markup + CSS + Bootstrap-Skript für das Theme (vor dem ersten Rendern) |
 | `app.js` | App-Logik: Rechner, Brüche, Rezept-Liste, Tabs, Theme, SW-Registrierung |
-| `data.js` | Konstanten: Einheiten (`UNITS`), Cup-Standards (`CUPS`), Gruppen (`GROUPS`), Zutaten (`INGREDIENTS`, mit `syn`) |
+| `data.js` | Konstanten: Einheiten (`UNITS`), Cup-Standards (`CUPS`), Gruppen (`GROUPS`), Zutaten (`INGREDIENTS`, mit `syn`), Rezept-Einheiten (`RECIPE_UNITS`), Backformen (`PANS`), Gas-Stufen (`GAS`), Backhelfer (`BAKING`) |
 | `sw.js` | Service Worker (Muster aus ErsteHilfe: Seite network-first, Rest stale-while-revalidate) |
 | `manifest.json` | PWA-Manifest (`lang: de`, `display: standalone`, `start_url`/`scope` `./`) |
 | `icon.svg`, `icons/` | App-Icon: Messbecher mit Henkel und Skalenstrichen, Linien-Symbol, Akzent Orange |

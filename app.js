@@ -430,10 +430,16 @@
     return { name: r.name, val: (r.dir === 'toCups' ? fmt(q, 2) : qtyText(q)) + ' ' + unit + (res.result[0] === '≈' ? ' ' : ' = ') + res.result };
   }
 
+  const panReady = () => /×/.test($('panMain').textContent);
   function renderRecipe() {
     const card = $('recipeCard');
     card.hidden = state.recipe.length === 0;
     if (card.hidden) state.factor = 1;
+    const own = $('factorPan'), std = ['0.5', '1', '1.5', '2', '3'].includes(String(state.factor));
+    if (!std) { own.dataset.f = state.factor; own.textContent = fmt(state.factor, 2) + '×'; } // Faktor aus „Backform umrechnen“
+    own.hidden = !own.dataset.f || card.hidden;
+    if (card.hidden) own.dataset.f = '';
+    $('panApply').hidden = card.hidden || !panReady();
     document.querySelectorAll('#factorSeg .seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.f === state.factor)));
     const ul = $('recipeList');
     ul.innerHTML = '';
@@ -543,6 +549,10 @@
   // ===================================================================
   // Backofen °F ↔ °C
   // ===================================================================
+  const gasText = (c) => { // nächste britische Gasstufe, nur im üblichen Bereich
+    if (c < GAS[0][1] - 10 || c > GAS[GAS.length - 1][1] + 10) return '';
+    return ' · Gas Mark ' + GAS.reduce((a, b) => (Math.abs(b[1] - c) < Math.abs(a[1] - c) ? b : a))[0];
+  };
   const tempState = { dir: 'f2c' };
   function updateTemp() {
     const num = parseNum($('tempIn').value, true);
@@ -552,11 +562,11 @@
     if (tempState.dir === 'f2c') {
       const c = (num - 32) * 5 / 9;
       main.textContent = '≈ ' + fmt(r(c), 0) + ' °C';
-      sub.textContent = 'exakt ' + fmt(c, 1) + ' °C · Umluft ca. ' + fmt(r(c) - TEMP.fan, 0) + ' °C';
+      sub.textContent = 'exakt ' + fmt(c, 1) + ' °C · Umluft ca. ' + fmt(r(c) - TEMP.fan, 0) + ' °C' + gasText(c);
     } else {
       const f = num * 9 / 5 + 32;
       main.textContent = '≈ ' + fmt(r(f), 0) + ' °F';
-      sub.textContent = 'exakt ' + fmt(f, 1) + ' °F · Umluft ca. ' + fmt(num - TEMP.fan, 0) + ' °C';
+      sub.textContent = 'exakt ' + fmt(f, 1) + ' °F · Umluft ca. ' + fmt(num - TEMP.fan, 0) + ' °C' + gasText(num);
     }
   }
   $('tempIn').addEventListener('input', updateTemp);
@@ -568,6 +578,44 @@
       updateTemp();
     });
   });
+
+  // ===================================================================
+  // Backform: Faktor = Fläche deiner Form / Fläche der Form im Rezept
+  // ===================================================================
+  const pan = {};
+  function panArea(id) {
+    const p = PANS.find((x) => x.id === $(id).value);
+    if (p.d) return Math.PI * p.d * p.d / 4;
+    if (p.a) return p.a * p.b;
+    const [a, b] = [...document.querySelectorAll('[data-own="' + id + '"] input')].map((x) => parseNum(x.value));
+    if (!a || a < 0 || b === null || b < 0) return null;
+    return b ? a * b : Math.PI * a * a / 4; // nur ein Maß = rund
+  }
+  function updatePan() {
+    ['panFrom', 'panTo'].forEach((id) => { document.querySelector('[data-own="' + id + '"]').hidden = $(id).value !== 'own'; });
+    const a = panArea('panFrom'), b = panArea('panTo');
+    pan.f = a && b ? Math.round(b / a * 100) / 100 : 0;
+    $('panMain').textContent = pan.f ? fmt(pan.f, 2) + '× nehmen' : '–';
+    $('panSub').textContent = !pan.f ? 'Durchmesser oder Länge und Breite eintragen.' : pan.f === 1 ? 'Beide Formen fassen gleich viel.'
+      : 'Aus 100 g werden ' + fmt(pan.f * 100, 0) + ' g, aus 3 Eiern ' + fmt(pan.f * 3, 1) + '.';
+    $('panApply').hidden = !pan.f || !state.recipe.length;
+  }
+  Object.entries({ panFrom: PAN_START.from, panTo: PAN_START.to }).forEach(([id, start]) => {
+    PANS.forEach((p) => $(id).add(new Option(p.label, p.id)));
+    $(id).value = start;
+    const own = document.querySelector('[data-own="' + id + '"]');
+    ['Länge oder Ø in cm', 'Breite in cm (rund: leer)'].forEach((label) => {
+      const i = document.createElement('input');
+      i.className = 'search'; i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.placeholder = label.includes('Breite') ? 'Breite (rund: leer)' : 'Länge oder Ø';
+      i.setAttribute('aria-label', label); i.addEventListener('input', updatePan); own.append(i);
+    });
+    $(id).addEventListener('change', updatePan);
+  });
+  $('panApply').addEventListener('click', () => {
+    state.factor = pan.f; renderRecipe();
+    $('recipeCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  updatePan();
 
   // ===================================================================
   // Spickzettel
@@ -611,6 +659,7 @@
   }
   tableSearch.addEventListener('input', renderTable);
 
+  BAKING.forEach((t) => { const li = document.createElement('li'); li.textContent = t; $('baking').appendChild(li); });
   function renderFacts() {
     const std = CUPS[state.cup];
     const butter = ING.butter;
