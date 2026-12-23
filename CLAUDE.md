@@ -17,7 +17,7 @@ Fachliche Details, Datentabelle und Umsetzungsreihenfolge: **`SPEC.md`**. Sprach
 | `data.js` | Konstanten: Einheiten (`UNITS`), Cup-Standards (`CUPS`), Gruppen (`GROUPS`), Zutaten (`INGREDIENTS`, mit `syn`), Rezept-Einheiten (`RECIPE_UNITS`), Backformen (`PANS`), Gas-Stufen (`GAS`), Backhelfer (`BAKING`) |
 | `sw.js` | Service Worker (Muster aus ErsteHilfe: Seite network-first, Rest stale-while-revalidate) |
 | `manifest.json` | PWA-Manifest (`lang: de`, `display: standalone`, `start_url`/`scope` `./`) |
-| `icon.svg`, `icons/` | App-Icon: Messbecher mit Henkel und Skalenstrichen, Linien-Symbol, Akzent Orange |
+| `icon.svg`, `icons/` | App-Icon: gefüllter Messbecher mit Skalenstrichen auf Beere, flach mit 45°-Langschatten |
 | `README.md` | Kurzbeschreibung wie bei ErsteHilfe |
 
 `icons/`: `favicon-32.png`, `icon-192.png`, `icon-512.png` (abgerundet), `apple-touch-icon.png` (180, randlos),
@@ -25,9 +25,9 @@ Fachliche Details, Datentabelle und Umsetzungsreihenfolge: **`SPEC.md`**. Sprach
 
 ## Design-Tokens (`:root` in `index.html`, Werte wie ErsteHilfe, Akzent getauscht)
 Hell:
-- Flächen: `--bg #f5f5f7`, `--surface #ffffff`, `--surface-2 #f2f2f7`, `--border rgba(0,0,0,.08)`
+- Flächen: `--bg #f2f2f7`, `--surface #ffffff`, `--surface-2 #f2f2f7`, `--border rgba(0,0,0,.08)`
 - Text: `--text #1d1d1f`, `--text-secondary #48484d`
-- Akzent Orange: `--accent #ff9500`, `--accent-soft rgba(255,149,0,.14)`, Text auf Akzent `#fff`
+- Akzent Beere: `--accent #a02c64`, `--accent-soft rgba(160,44,100,.1)`, `--accent-text` gleich, Text auf Akzent `#fff`
 - Status: `--green #34c759`, `--green-soft rgba(52,199,89,.12)`
 - `--glass rgba(255,255,255,.85)`, `--shadow 0 2px 10px rgba(0,0,0,.04)`, `--radius 14px`
 - Aliasse: `--card: var(--surface)`, `--card-hover: var(--surface-2)`
@@ -35,7 +35,7 @@ Hell:
 Dunkel (`[data-theme="dark"]`):
 - `--bg #000`, `--surface #1c1c1e`, `--surface-2 #2c2c2e`, `--border rgba(255,255,255,.1)`
 - `--text #f5f5f7`, `--text-secondary #b4b4b9`
-- `--accent #ff9f0a`, `--accent-soft rgba(255,159,10,.16)`, `--green #30d158`
+- `--accent #f290b8`, `--accent-soft rgba(242,144,184,.16)`, Text auf Akzent `#33081d`, `--green #30d158`
 - `--glass rgba(28,28,30,.85)`, `--shadow 0 4px 16px rgba(0,0,0,.4)`
 
 Typografie & Maße:
@@ -62,7 +62,7 @@ Typografie & Maße:
 ## Theme
 - Gemeinsamer Schlüssel `localStorage['overall-theme']` (`'light'|'dark'`), Fallback `prefers-color-scheme`.
 - Bootstrap-Skript im `<head>` wie ErsteHilfe (nur `overall-theme`, keine alten Schlüssel), `storage`-Event lauschen,
-  `<meta name="theme-color">` beim Wechsel anpassen (`#f5f5f7` / `#000000`).
+  `<meta name="theme-color">` beim Wechsel anpassen (`#f2f2f7` / `#000000`).
 
 ## Speicherung (bewusst minimal)
 - `localStorage` **nur** für `overall-theme` und `cupulator-cup` (`'us'|'metric'`). Jeder Zugriff in `try/catch`.

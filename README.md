@@ -20,6 +20,6 @@ Rezeptangaben schnell umrechnen: Gramm/Milliliter ↔ Cups (dazu EL, TL, oz, lb,
 - `data.js`: Einheiten, Cup-Standards, Zutaten
 - `app.js`: Rechenlogik und Oberfläche
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
-- `icon.svg`, `icons/`: App-Icon (Akzent Orange)
+- `icon.svg`, `icons/`: App-Icon (Akzent Beere)
 
 Teil des Dashboards [mvs2-bot.github.io](https://mvs2-bot.github.io/).

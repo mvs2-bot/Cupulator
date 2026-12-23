@@ -76,7 +76,7 @@ Tabbar mit 3 Reitern (Linien-SVG): **Rechner**, **Spickzettel**, **Infos**.
 
 ## 4. Theme & PWA
 - Theme wie ErsteHilfe (`overall-theme`), Knopf im Header.
-- `manifest.json`: `name "Cupulator – Cups umrechnen"`, `short_name "Cupulator"`, `background_color`/`theme_color #f5f5f7`.
+- `manifest.json`: `name "Cupulator – Cups umrechnen"`, `short_name "Cupulator"`, `background_color`/`theme_color #f2f2f7`.
 - `index.html`: Meta wie ErsteHilfe (apple-mobile-web-app, og:* mit URL `https://mvs2-bot.github.io/Cupulator/`).
 - `sw.js`: `CACHE 'cupulator-vN'`, `ASSETS` = `./`, `index.html`, `app.js`, `data.js`,
   `manifest.json`, `icon.svg`, alle `icons/*.png`.

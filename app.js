@@ -137,7 +137,7 @@
     const dark = theme === 'dark';
     $('iconSun').style.display = dark ? 'block' : 'none';
     $('iconMoon').style.display = dark ? 'none' : 'block';
-    if (metaTheme) metaTheme.setAttribute('content', dark ? '#000000' : '#f5f5f7');
+    if (metaTheme) metaTheme.setAttribute('content', dark ? '#000000' : '#f2f2f7');
   }
   applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', false);
   $('themeToggle').addEventListener('click', () => {
